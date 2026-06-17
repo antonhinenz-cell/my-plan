@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="My Plan">
+<meta name="theme-color" content="#ffffff">
+<title>My Plan</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root {
+    --bg: #ffffff;
+    --bg2: #f7f6f3;
+    --bg3: #f0efe9;
+    --text: #1a1a18;
+    --text2: #5f5e5a;
+    --text3: #9a9890;
+    --border: rgba(0,0,0,0.1);
+    --border2: rgba(0,0,0,0.18);
+    --teal: #0f6e56;
+    --teal-bg: #e1f5ee;
+    --coral: #712b13;
+    --coral-bg: #faece7;
+    --purple: #3c3489;
+    --purple-bg: #eeedfe;
+    --amber: #633806;
+    --amber-bg: #faeeda;
+    --blue: #0c447c;
+    --blue-bg: #e6f1fb;
+    --rad: 12px;
+    --rad-sm: 8px;
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-top: env(safe-area-inset-top, 0px);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1c1a;
+      --bg2: #252522;
+      --bg3: #2e2e2a;
+      --text: #f0efe9;
+      --text2: #b4b2a9;
+      --text3: #6e6c65;
+      --border: rgba(255,255,255,0.1);
+      --border2: rgba(255,255,255,0.18);
+      --teal: #5dcaa5;
+      --teal-bg: #04342c;
+      --coral: #f0997b;
+      --coral-bg: #4a1b0c;
+      --purple: #afa9ec;
+      --purple-bg: #26215c;
+      --amber: #fac775;
+      --amber-bg: #412402;
+      --blue: #85b7eb;
+      --blue-bg: #042c53;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 16px; line-height: 1.5; overscroll-behavior: none; }
+
+  /* Layout */
+  #app { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
+  #header { padding: calc(var(--safe-top) + 12px) 16px 12px; border-bottom: 0.5px solid var(--border); background: var(--bg); position: sticky; top: 0; z-index: 10; }
+  #header-inner { display: flex; align-items: center; justify-content: space-between; }
+  #page-title { font-size: 18px; font-weight: 600; color: var(--text); }
+  #content { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 16px 16px calc(80px + var(--safe-bottom)); }
+  #bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; padding-bottom: var(--safe-bottom); background: var(--bg); border-top: 0.5px solid var(--border); display: flex; z-index: 10; }
+  .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 10px 4px; cursor: pointer; border: none; background: transparent; color: var(--text3); font-size: 10px; font-family: inherit; transition: color 0.15s; }
+  .nav-item.active { color: var(--teal); }
+  .nav-item i { font-size: 22px; }
+  .nav-item span { font-size: 10px; font-weight: 500; }
+
+  /* Pages */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* Cards */
+  .card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--rad); padding: 14px 16px; margin-bottom: 10px; }
+  .card-title { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 4px; display: flex; align-items: flex-start; gap: 8px; flex-wrap: wrap; line-height: 1.4; }
+  .card-desc { font-size: 14px; color: var(--text2); line-height: 1.6; }
+  .card-tip { font-size: 13px; color: var(--text3); line-height: 1.5; margin-top: 8px; padding-top: 8px; border-top: 0.5px solid var(--border); }
+  .card-num { font-size: 12px; color: var(--text3); font-weight: 600; min-width: 18px; padding-top: 1px; flex-shrink: 0; }
+
+  /* Badges */
+  .badge { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 6px; white-space: nowrap; display: inline-block; }
+  .b-teal { background: var(--teal-bg); color: var(--teal); }
+  .b-coral { background: var(--coral-bg); color: var(--coral); }
+  .b-purple { background: var(--purple-bg); color: var(--purple); }
+  .b-amber { background: var(--amber-bg); color: var(--amber); }
+  .b-blue { background: var(--blue-bg); color: var(--blue); }
+  .b-gray { background: var(--bg3); color: var(--text2); }
+
+  /* Section labels */
+  .sec-label { font-size: 11px; font-weight: 700; color: var(--text3); text-transform: uppercase; letter-spacing: 0.07em; margin: 20px 0 10px; padding-bottom: 6px; border-bottom: 0.5px solid var(--border); }
+
+  /* Timer */
+  .timer-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+  .timer-btn { padding: 6px 16px; border-radius: var(--rad-sm); border: 0.5px solid var(--border2); background: transparent; color: var(--text2); font-size: 13px; font-weight: 500; font-family: inherit; cursor: pointer; transition: background 0.15s; }
+  .timer-btn:active { background: var(--bg2); }
+  .timer-btn.running { background: var(--teal-bg); color: var(--teal); border-color: transparent; }
+  .timer-disp { font-size: 15px; font-weight: 600; color: var(--text); min-width: 42px; font-variant-numeric: tabular-nums; }
+  .timer-done { font-size: 13px; color: var(--teal); font-weight: 600; }
+
+  /* Sets badge */
+  .sets-pill { font-size: 12px; padding: 3px 10px; border-radius: var(--rad-sm); background: var(--bg2); color: var(--text2); border: 0.5px solid var(--border); display: inline-block; margin-top: 6px; }
+
+  /* Summary stats */
+  .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+  .stat-card { background: var(--bg2); border-radius: var(--rad-sm); padding: 10px 12px; }
+  .stat-label { font-size: 11px; color: var(--text3); margin-bottom: 2px; }
+  .stat-val { font-size: 17px; font-weight: 600; color: var(--text); }
+
+  /* Level switcher */
+  .level-row { display: flex; gap: 6px; margin-bottom: 14px; }
+  .lvl-btn { flex: 1; padding: 7px 4px; border-radius: var(--rad-sm); border: 0.5px solid var(--border); background: transparent; font-size: 13px; font-weight: 500; color: var(--text2); font-family: inherit; cursor: pointer; transition: all 0.15s; }
+  .lvl-btn.active { background: var(--teal-bg); color: var(--teal); border-color: transparent; }
+
+  /* Time blocks (routine) */
+  .time-block { display: flex; gap: 12px; padding: 10px 0; border-bottom: 0.5px solid var(--border); align-items: flex-start; }
+  .time-block:last-child { border-bottom: none; }
+  .time-tag { font-size: 12px; color: var(--text3); min-width: 58px; padding-top: 2px; flex-shrink: 0; font-weight: 500; }
+  .time-body { flex: 1; }
+  .time-main { font-size: 14px; font-weight: 500; color: var(--text); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .time-sub { font-size: 13px; color: var(--text2); margin-top: 2px; line-height: 1.4; }
+  .jump-badge { cursor: pointer; }
+
+  /* Phase cards */
+  .phase-card { border-radius: var(--rad); padding: 14px 16px; margin-bottom: 10px; }
+  .phase-jun { background: var(--teal-bg); }
+  .phase-jul { background: var(--purple-bg); }
+  .phase-aug { background: var(--blue-bg); }
+  .phase-name { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
+  .phase-jun .phase-name { color: var(--teal); }
+  .phase-jul .phase-name { color: var(--purple); }
+  .phase-aug .phase-name { color: var(--blue); }
+  .phase-item { font-size: 14px; line-height: 1.8; }
+  .phase-jun .phase-item { color: var(--teal); }
+  .phase-jul .phase-item { color: var(--purple); }
+  .phase-aug .phase-item { color: var(--blue); }
+
+  /* Habit tracker */
+  .habit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .habit-card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--rad); padding: 12px; }
+  .habit-title { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
+  .habit-title i { font-size: 16px; color: var(--text3); }
+  .habit-body { font-size: 12px; color: var(--text2); line-height: 1.5; }
+
+  /* Tracker */
+  .tracker-week { display: flex; gap: 6px; margin-bottom: 16px; }
+  .tracker-day { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .day-label { font-size: 10px; color: var(--text3); font-weight: 600; }
+  .day-dot { width: 36px; height: 36px; border-radius: 50%; border: 0.5px solid var(--border2); background: var(--bg2); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 16px; transition: all 0.15s; }
+  .day-dot.done { background: var(--teal-bg); border-color: transparent; }
+  .tracker-card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--rad); padding: 14px 16px; margin-bottom: 10px; }
+  .tracker-title { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
+  .tracker-streak { font-size: 13px; color: var(--teal); font-weight: 600; }
+
+  /* APT */
+  .apt-info { background: var(--bg2); border-radius: var(--rad); padding: 14px 16px; margin-bottom: 12px; font-size: 14px; color: var(--text2); line-height: 1.6; }
+  .muscle-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 16px; }
+  .muscle-card { border-radius: var(--rad-sm); padding: 10px 12px; font-size: 13px; line-height: 1.6; }
+  .m-tight { background: var(--coral-bg); color: var(--coral); }
+  .m-weak { background: var(--teal-bg); color: var(--teal); }
+  .m-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+
+  /* Links */
+  a.ext { color: var(--blue); font-size: 13px; display: inline-flex; align-items: center; gap: 4px; text-decoration: none; margin-top: 6px; }
+  a.ext:active { text-decoration: underline; }
+
+  /* Inline video */
+  .vid-btn { color: var(--blue); font-size: 13px; display: inline-flex; align-items: center; gap: 4px; background: transparent; border: none; font-family: inherit; padding: 0; margin-top: 6px; cursor: pointer; }
+  .vid-btn:active { opacity: 0.7; }
+  .vid-wrap { margin-top: 10px; border-radius: var(--rad-sm); overflow: hidden; background: #000; position: relative; }
+  .vid-wrap.hidden { display: none; }
+  .vid-wrap .ratio { position: relative; width: 100%; padding-top: 177.77%; } /* default vertical 9:16 */
+  .vid-wrap.landscape .ratio { padding-top: 56.25%; } /* 16:9 fallback */
+  .vid-wrap iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }
+  .vid-close { position: absolute; top: 6px; right: 6px; width: 26px; height: 26px; border-radius: 50%; background: rgba(0,0,0,0.55); color: #fff; border: none; font-size: 14px; display: flex; align-items: center; justify-content: center; z-index: 2; cursor: pointer; }
+  .vid-fallback { padding: 14px 16px; font-size: 13px; color: var(--text2); background: var(--bg2); }
+
+  /* Offline / connectivity banner */
+  #offline-banner { display: none; background: var(--amber-bg); color: var(--amber); font-size: 12px; font-weight: 600; text-align: center; padding: 6px 10px; }
+  #offline-banner.show { display: block; }
+
+  /* Toggle feedback pulse */
+  @keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.18); } 100% { transform: scale(1); } }
+  .day-dot.pulse { animation: pop 0.25s ease; }
+
+  /* Today checklist */
+  .today-check { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--border2); display: inline-flex; align-items: center; justify-content: center; font-size: 12px; flex-shrink: 0; cursor: pointer; transition: all 0.15s; margin-top: 1px; }
+  .today-check.done { background: var(--teal); border-color: var(--teal); color: #fff; }
+
+  /* Data tools (export/import) */
+  .data-tools { display: flex; gap: 8px; margin-top: 16px; }
+  .data-btn { flex: 1; padding: 10px; border-radius: var(--rad-sm); border: 0.5px solid var(--border2); background: transparent; color: var(--text2); font-size: 13px; font-weight: 500; font-family: inherit; cursor: pointer; }
+  .data-btn:active { background: var(--bg2); }
+  .data-status { font-size: 12px; color: var(--text3); text-align: center; margin-top: 8px; min-height: 16px; }
+
+  /* Progress hint */
+  .prog-hint { background: var(--bg2); border-radius: var(--rad-sm); padding: 12px 14px; font-size: 13px; color: var(--text2); line-height: 1.6; margin-top: 14px; }
+
+  /* Divider */
+  hr { border: none; border-top: 0.5px solid var(--border); margin: 16px 0; }
+
+  /* Intro banner */
+  .intro-banner { background: var(--teal-bg); border-radius: var(--rad); padding: 16px; margin-bottom: 16px; }
+  .intro-banner h2 { font-size: 18px; font-weight: 700; color: var(--teal); margin-bottom: 4px; }
+  .intro-banner p { font-size: 14px; color: var(--teal); opacity: 0.85; line-height: 1.5; }
+
+  /* Quick nav pills on home */
+  .quick-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+  .quick-btn { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--rad); padding: 14px; cursor: pointer; text-align: left; font-family: inherit; display: flex; align-items: center; gap: 10px; transition: background 0.15s; }
+  .quick-btn:active { background: var(--bg2); }
+  .quick-btn i { font-size: 22px; }
+  .quick-btn-text { flex: 1; }
+  .quick-btn-title { font-size: 14px; font-weight: 600; color: var(--text); }
+  .quick-btn-sub { font-size: 12px; color: var(--text2); margin-top: 1px; }
+</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+</head>
+<body>
+<div id="app">
+
+  <div id="header">
+    <div id="header-inner">
+      <span id="page-title">Today</span>
+    </div>
+  </div>
+  <div id="offline-banner">No connection — videos unavailable, everything else works offline</div>
+
+  <div id="content">
+
+    <!-- HOME -->
+    <div class="page active" id="pg-home">
+      <div class="intro-banner">
+        <h2>Morning</h2>
+        <p>Stretch → Core → Shower. Under 40 minutes. You've got this.</p>
+      </div>
+      <div class="quick-nav">
+        <button class="quick-btn" onclick="goTo('mstretch')">
+          <i class="ti ti-sun" style="color:#0f6e56"></i>
+          <div class="quick-btn-text"><div class="quick-btn-title">Morning stretch</div><div class="quick-btn-sub">15 min · hip flexors, back</div></div>
+        </button>
+        <button class="quick-btn" onclick="goTo('core')">
+          <i class="ti ti-flame" style="color:#712b13"></i>
+          <div class="quick-btn-text"><div class="quick-btn-title">Core workout</div><div class="quick-btn-sub">18–22 min · bodyweight</div></div>
+        </button>
+        <button class="quick-btn" onclick="goTo('estretch')">
+          <i class="ti ti-moon" style="color:#3c3489"></i>
+          <div class="quick-btn-text"><div class="quick-btn-title">Evening stretch</div><div class="quick-btn-sub">15 min · release &amp; sleep</div></div>
+        </button>
+        <button class="quick-btn" onclick="goTo('tracker')">
+          <i class="ti ti-checks" style="color:#0c447c"></i>
+          <div class="quick-btn-text"><div class="quick-btn-title">Habit tracker</div><div class="quick-btn-sub">Log today's habits</div></div>
+        </button>
+      </div>
+
+      <div class="sec-label">Daily schedule</div>
+      <div class="card">
+        <div class="time-block"><span class="time-tag">7:00 am</span><div class="time-body"><div class="time-main">Wake up — no phone</div><div class="time-sub">Water, open blinds, daylight first</div></div></div>
+        <div class="time-block"><span class="time-tag">7:05 am</span><div class="time-body"><div class="time-main">Morning stretch <span class="badge b-teal jump-badge" onclick="goTo('mstretch')">Start →</span></div><div class="time-sub">Back, hamstrings, hip flexors</div></div><div class="today-check" data-habit-check="mstretch" onclick="toggleTodayCheck('mstretch')"></div></div>
+        <div class="time-block"><span class="time-tag">7:20 am</span><div class="time-body"><div class="time-main">Core workout <span class="badge b-coral jump-badge" onclick="goTo('core')">Start →</span></div><div class="time-sub">Dead bug, plank, bird dog</div></div><div class="today-check" data-habit-check="core" onclick="toggleTodayCheck('core')"></div></div>
+        <div class="time-block"><span class="time-tag">7:45 am</span><div class="time-body"><div class="time-main">Shower + breakfast</div></div></div>
+        <div class="time-block"><span class="time-tag">8:00 am</span><div class="time-body"><div class="time-main">Work begins</div></div></div>
+        <div class="time-block"><span class="time-tag">9:30 pm</span><div class="time-body"><div class="time-main">Wind-down — phone away</div><div class="time-sub">Herbal tea, dim lights</div></div></div>
+        <div class="time-block"><span class="time-tag">9:45 pm</span><div class="time-body"><div class="time-main">Evening stretch <span class="badge b-purple jump-badge" onclick="goTo('estretch')">Start →</span></div><div class="time-sub">Lower back release, sleep prep</div></div><div class="today-check" data-habit-check="estretch" onclick="toggleTodayCheck('estretch')"></div></div>
+        <div class="time-block"><span class="time-tag">10:00 pm</span><div class="time-body"><div class="time-main">Reading <span class="badge b-blue">30 min · ~30 pages</span></div><div class="time-sub">Book on nightstand — no screens</div></div><div class="today-check" data-habit-check="reading" onclick="toggleTodayCheck('reading')"></div></div>
+        <div class="time-block"><span class="time-tag">10:30 pm</span><div class="time-body"><div class="time-main">Lights out by 11pm</div></div></div>
+      </div>
+    </div>
+
+    <!-- MORNING STRETCH -->
+    <div class="page" id="pg-mstretch">
+      <div class="stat-row">
+        <div class="stat-card"><div class="stat-label">Duration</div><div class="stat-val">15 min</div></div>
+        <div class="stat-card"><div class="stat-label">When</div><div class="stat-val">7:05 am</div></div>
+        <div class="stat-card"><div class="stat-label">Kit</div><div class="stat-val">None</div></div>
+      </div>
+
+      <div class="sec-label">Warm-up — spine (3 min)</div>
+
+      <div class="card">
+        <div class="card-title"><span class="card-num">1</span> Cat-cow <span class="badge b-teal">10 reps · slow</span></div>
+        <div class="card-desc">All fours. Inhale — belly drops, tailbone rises (cow). Exhale — round spine up, tuck pelvis hard, chin to chest (cat).</div>
+        <div class="card-tip">Exaggerate the pelvic tuck in cat phase — this is the motion your spine needs to relearn.</div>
+        <div class="timer-row"><button class="timer-btn" onclick="startTimer(this,40)">▶ 40 sec</button><span class="timer-disp"></span></div>
+        <button class="vid-btn" onclick="toggleVideo(this,'catcow')"><i class="ti ti-player-play"></i> Watch demo</button><div class="vid-wrap hidden" id="vidwrap-catcow" data-query="cat+cow+stretch+tutorial"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="card-num">2</span> Thoracic rotation <span class="badge b-teal">8 reps each side</span></div>
+        <div class="card-desc">Seated or in child's pose, one hand behind head. Rotate elbow toward ceiling. Movement from mid-back only — hips stay still.</div>
+        <div class="card-tip">Counters the rounded upper back that pairs with APT. Slow rotations unlock more than fast ones.</div>
+        <div class="timer-row"><button class="timer-btn" onclick="startTimer(this,60)">▶ 60 sec</button><span class="timer-disp"></span></div>
+        <button class="vid-btn" onclick="toggleVideo(this,'thoracic')"><i class="ti ti-player-play"></i> Watch demo</button><div class="vid-wrap hidden" id="vidwrap-thoracic" data-query="thoracic+rotation+stretch+tutorial"></div>
+      </div>
+
+      <div class="sec-label">Priority — hip flexors &amp; hamstrings (9 min)</div>
+
+      <div class="card">
+        <div class="card-title"><span class="card-num">3</span> Kneeling hip flexor lunge <span class="badge b-coral">90 sec · each side</span> <span class="badge b-coral">APT</span></div>
+        <div class="card-desc">Low lunge, back knee on floor. Squeeze glute of back leg and tuck pelvis before leaning forward. Deep pull in front of back hip — not the lower back.</div>
+        <div class="card-tip">Your single most important stretch. Tight psoas and iliacus are the primary mechanical cause of APT.</div>
+        <div class="timer-row"><button class="timer-btn" onclick="startTimer(this,90)">▶ 90 sec</button><span class="timer-disp"></span></div>
+        <button class="vid-btn" onclick="toggleVideo(this,'hipflexor')"><i class="ti ti-player-play"></i> Watch demo</button><div class="vid-wrap hidden" id="vidwrap-hipflexor" data-query="kneeling+hip+flexor+stretch+anterior+pelvic+tilt"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="card-num">4</span> Hamstring — contract/relax <span class="badge b-purple">90 sec · each side</span></div>
+        <div class="card-desc">Heel on a chair, hinge from hips (back flat). Hold 20 sec → push heel into surface 5 sec → relax and sink deeper. Repeat twice per side.</div>
+        <div class="card-tip">PNF contract/relax is far more effective than passive stretching for chronically tight hamstrings. This is how you'll touch your toes.</div>
+        <div class="timer-row"><button class="timer-btn" onclick="startTimer(this,90)">▶ 90 sec</button><span class="timer-disp"></span></div>
+        <button class="vid-btn" onclick="toggleVideo(this,'pnfham')"><i class="ti ti-player-play"></i> Watch demo</button><div class="vid-wrap hidden" id="vidwrap-pnfham" data-query="PNF+hamstring+stretch+contract+relax"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="card-num">5</span> Rectus femoris stretch <span class="badge b-coral">60 sec · each side</span> <span class="badge b-coral">APT</span></div>
+        <div class="card-desc">Kneeling on one knee, grab back foot and draw heel toward glute. Tuck pelvis first. Feel it in the front of the thigh above the knee.</div>
+        <div class="card-tip">The rectus femoris crosses both hip and knee — when tight it tilts the pelvis forward, making APT stubborn.</div>
+        <div class="timer-row"><button class="timer-btn" onclick="startTimer(this,60)">▶ 60 sec</button><span class="timer-disp"></span></div>
+        <button class="vid-btn" onclick="toggleVideo(this,'rectusfem')"><i class="ti ti-player-play"></i> Watch demo</button><div class="vid-wrap hidden" id="vidwrap-rectusfem" data-query="rectus+femoris+stretch+kneeling"></div>
+      </div>
+
+      <div class="sec-label">Activation &amp; upper body (3 min)</div>
+
+      <div class="card">
+        <div class="card-title"><span class="card-num">6</span> Glute bridge hold <span class="badge b-teal">12 reps · 3 sec hold</span> <span class="badge b-coral">APT</span></div>
+        <div class="card-desc">Lying on back, knees bent. Drive through heels, squeeze glutes hard at the top and hold 3 seconds. Feel the pelvis tuck posteriorly. Lower slowly.</div>
+        <div class="card-tip">Weak glutes are the other half of APT. If you feel it in your lower back, drop the height and focus on the squeeze first.</div>
+        <div class="timer-row"><button class="timer-btn" onclick="startTimer(this,90)">▶ 90 sec</button><span class="timer-disp"></span></div>
+        <button class="vid-btn" onclick="toggleVideo(this,'glutebridge1')"><i class="ti ti-player-play"></i> Watch demo</button><div class="vid-wrap hidden" id="vidwrap-glutebridge1" data-query="glute+bridge+form+tutorial"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="card-num">7</span> Doorway chest opener <span class="badge b-blue">45 sec</span></div>
+        <div class="card-desc">Arms at 90° on a doorframe, step one foot through and lean gently forward. Feel the stretch across chest and front shoulders.</div>
+        <div class="card-tip">Tight pecs contribute to the rounded posture that pairs with APT. Opens the chest and helps you stand taller.</div>
+        <div class="timer-row"><button class="timer-btn" onclick="startTimer(this,45)">▶ 45 sec</button><span class="timer-disp"></span></div>
+        <button class="vid-btn" onclick="toggleVideo(this,'doorway')"><i class="ti ti-player-play"></i> Watch demo</button><div class="vid-wrap hidden" id="vidwrap-doorway" data-query="doorway+chest+stretch+tutorial"></div>
+      </div>
+    </div>
+
+    <!-- CORE WORKOUT -->
+    <div class="page" id="pg-core">
+      <div class="level-row">
+        <button class="lvl-btn active" onclick="setLevel('beginner',this)">Beginner</button>
+        <button class="lvl-btn" onclick="setLevel('intermediate',this)">Intermediate</button>
+        <button class="lvl-btn" onclick="setLevel('advanced',this)">Advanced</button>
+      </div>
+      <div class="stat-row">
+        <div class="stat-card"><div class="stat-label">Duration</div><div class="stat-val" id="c-time">18 min</div></div>
+        <div class="stat-card"><div class="stat-label">Frequency</div><div class="stat-val">3×/wk</div></div>
+        <div class="stat-card"><div class="stat-label">Rest</div><div class="stat-val" id="c-rest">45 sec</div></div>
+      </div>
+
+      <div class="sec-label">Foundation — deep core</div>
+
+      <div class="card">
+        <div class="card-title"><span class="card-num">1</span> Dead bug <span class="badge b-coral">APT</span> <span class="badge b-teal">Deep core</span></div>
+        <div class="sets-pill" id="c1">3 sets · 6 reps each side</div>
+        <div class="card-desc" style="margin-top:8px">Lying on back, arms to ceiling, knees at 90°. Press lower back into floor. Slowly lower one arm overhead + opposite leg. Return, switch. Lower back must stay flat throughout.</div>
+        <div class="card-tip">If your lower back lifts off the floor, the rep doesn't count. The most important core exercise for APT.</div>
+        <div class="timer-row"><button class="timer-btn" onclick="startTimer(this,45)">Rest 45s</button><span class="timer-disp"></span></div>
+        <button class="vid-btn" onclick="toggleVideo(this,'deadbug')"><i class="ti ti-player-play"></i> Watch demo</button><div class="vid-wrap hidden" id="vidwrap-deadbug" data-query="dead+bug+exercise+tutorial+core"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="card-num">2</span> Glute bridge <span class="badge b-coral">APT</span> <span class="badge b-purple">Glutes</span></div>
+        <div class="sets-pill" id="c2">3 sets · 12 reps · 2 sec hold</div>
+        <div class="card-desc" style="margin-top:8px">Lying on back, drive through heels, squeeze glutes at top and hold. Feel the pelvis tuck under. Lower slowly (3 counts).</div>
+        <div class="card-tip">Squeeze glutes first, then push up. Feel it in your lower back? Drop the height.</div>
+        <div class="timer-row"><button class="timer-btn" onclick="startTimer(this,45)">Rest 45s</button><span class="timer-disp"></span></div>
+        <button class="vid-btn" onclick="toggleVideo(this,'glutebridge2')"><i class="ti ti-player-play"></i> Watch demo</button><div class="vid-wrap hidden" id="vidwrap-glutebridge2" data-query="glute+bridge+form+tutorial"></div>
+      </div>
+
+      <div class="sec-label">Core stability</div>
+
+      <div class="card">
+        <div class="card-title"><span class="card-num">3</span> Plank <span class="badge b-teal">Full core</span></div>
+        <div class="sets-pill" id="c3">3 sets · 20 sec hold</div>
+        <div class="card-desc" style="margin-top:8px">Forearms on floor, elbows under shoulders. Straight line head to heels. Squeeze glutes and brace abs. No sagging lower back.</div>
+        <div class="card-tip">20 sec with a flat back beats 60 sec with a sagging one. Add 5 seconds per week.</div>
+        <div class="timer-row"><button class="timer-btn" onclick="startTimer(this,20)">▶ 20 sec</button><span class="timer-disp"></span></div>
+        <button class="vid-btn" onclick="toggleVideo(this,'plank')"><i class="ti ti-player-play"></i> Watch demo</button><div class="vid-wrap hidden" id="vidwrap-plank" data-query="forearm+plank+form+tutorial"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="card-num">4</span> Bird dog <span class="badge b-teal">Lower back</span></div>
+        <div class="sets-pill" id="c4">3 sets · 8 reps each side</div>
+        <div class="card-desc" style="margin-top:8px">All fours. Extend one arm + opposite leg simultaneously, hips square to floor. Hold 2 sec, return slowly.</div>
+        <div class="card-tip">Imagine balancing a cup of water on your lower back — it should not move. Trains deep spinal stabilisers.</div>
+        <div class="timer-row"><button class="timer-btn" onclick="startTimer(this,45)">Rest 45s</button><span class="timer-disp"></span></div>
+        <button class="vid-btn" onclick="toggleVideo(this,'birddog')"><i class="ti ti-player-play"></i> Watch demo</button><div class="vid-wrap hidden" id="vidwrap-birddog" data-query="bird+dog+exercise+form+tutorial"></div>
+      </div>
+
+      <div class="sec-label">Obliques</div>
+
+      <div class="card">
+        <div class="card-title"><span class="card-num">5</span> Side plank <span class="badge b-amber">Obliques</span></div>
+        <div class="sets-pill" id="c5">2 sets · 15 sec each side</div>
+        <div class="card-desc" style="margin-top:8px">Forearm on floor, feet stacked or staggered. Body in a straight line. Hold without letting the hip drop. Keep breathing.</div>
+        <div class="card-tip">Beginner: drop to the knee of the lower leg. Obliques resist lateral sag — critical for back health.</div>
+        <div class="timer-row"><button class="timer-btn" onclick="startTimer(this,15)">▶ 15 sec</button><span class="timer-disp"></span></div>
+        <button class="vid-btn" onclick="toggleVideo(this,'sideplank')"><i class="ti ti-player-play"></i> Watch demo</button><div class="vid-wrap hidden" id="vidwrap-sideplank" data-query="side+plank+form+tutorial+beginners"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="card-num">6</span> Dead bug + rotation <span class="badge b-amber">Obliques</span></div>
+        <div class="sets-pill" id="c6">2 sets · 6 reps each side</div>
+        <div class="card-desc" style="margin-top:8px">Same as dead bug, but bring the other elbow toward the lowering knee in a slow cross-body crunch. Lower back stays pinned.</div>
+        <div class="card-tip">Skip in week 1 — master the standard dead bug first. Add this in week 2.</div>
+        <div class="timer-row"><button class="timer-btn" onclick="startTimer(this,45)">Rest 45s</button><span class="timer-disp"></span></div>
+        <button class="vid-btn" onclick="toggleVideo(this,'deadbugrot')"><i class="ti ti-player-play"></i> Watch demo</button><div class="vid-wrap hidden" id="vidwrap-deadbugrot" data-query="dead+bug+rotation+oblique+core"></div>
+      </div>
+
+      <div class="sec-label">Posterior chain</div>
+
+      <div class="card">
+        <div class="card-title"><span class="card-num">7</span> Superman hold <span class="badge b-teal">Lower back</span></div>
+        <div class="sets-pill" id="c7">3 sets · 8 reps · 3 sec hold</div>
+        <div class="card-desc" style="margin-top:8px">Face down, arms extended overhead. Lift both arms and legs simultaneously, squeezing glutes. Hold 3 seconds. Eyes look down — don't crank the neck.</div>
+        <div class="card-tip">Strengthens the posterior chain that supports your spine against hours of sitting. Controlled, not jerky.</div>
+        <div class="timer-row"><button class="timer-btn" onclick="startTimer(this,45)">Rest 45s</button><span class="timer-disp"></span></div>
+        <button class="vid-btn" onclick="toggleVideo(this,'superman')"><i class="ti ti-player-play"></i> Watch demo</button><div class="vid-wrap hidden" id="vidwrap-superman" data-query="superman+exercise+lower+back+form"></div>
+      </div>
+
+      <div class="prog-hint" id="c-hint"><strong>Beginner:</strong> Form over reps. 3× per week (Mon/Wed/Fri). Move to Intermediate when all sets feel controlled — typically 3–4 weeks.</div>
+    </div>
+
+    <!-- EVENING STRETCH -->
+    <div class="page" id="pg-estretch">
+      <div class="stat-row">
+        <div class="stat-card"><div class="stat-label">Duration</div><div class="stat-val">15 min</div></div>
+        <div class="stat-card"><div class="stat-label">When</div><div class="stat-val">9:45 pm</div></div>
+        <div class="stat-card"><div class="stat-label">Goal</div><div class="stat-val" style="font-size:13px;padding-top:3px">Release + sleep</div></div>
+      </div>
+
+      <div class="sec-label">Floor release (10 min)</div>
+
+      <div class="card">
+        <div class="card-title"><span class="card-num">1</span> Supine pelvic tilt <span class="badge b-teal">10 slow reps</span> <span class="badge b-coral">APT</span></div>
+        <div class="card-desc">Lying on back, knees bent. Flatten lower back into floor by engaging abs and tucking pelvis — hold 5 seconds, release. Pull belt buckle toward ribcage.</div>
+        <div class="card-tip">Retrains the pelvis to find neutral. With daily practice this becomes your resting posture. Do not skip this one.</div>
+        <div class="timer-row"><button class="timer-btn" onclick="startTimer(this,60)">▶ 60 sec</button><span class="timer-disp"></span></div>
+        <button class="vid-btn" onclick="toggleVideo(this,'pelvictilt')"><i class="ti ti-player-play"></i> Watch demo</button><div class="vid-wrap hidden" id="vidwrap-pelvictilt" data-query="supine+pelvic+tilt+anterior+pelvic+tilt"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="card-num">2</span> Supine hamstring — strap/towel <span class="badge b-purple">90 sec · each side</span></div>
+        <div class="card-desc">Loop a towel around one foot. Straighten leg toward ceiling and gently pull. Keep other leg flat. Hold 30 sec, then flex the foot for 30 more sec (adds calf).</div>
+        <div class="card-tip">Most effective passive hamstring stretch — you fully relax the leg. Far better than standing toe-touches which just round the back.</div>
+        <div class="timer-row"><button class="timer-btn" onclick="startTimer(this,90)">▶ 90 sec</button><span class="timer-disp"></span></div>
+        <button class="vid-btn" onclick="toggleVideo(this,'supham')"><i class="ti ti-player-play"></i> Watch demo</button><div class="vid-wrap hidden" id="vidwrap-supham" data-query="supine+hamstring+stretch+strap+tutorial"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="card-num">3</span> Figure-four / piriformis <span class="badge b-amber">90 sec · each side</span></div>
+        <div class="card-desc">Lying on back, cross one ankle over opposite knee. Pull lower leg toward chest or press crossed knee away. Feel it deep in the glute, not outer thigh.</div>
+        <div class="card-tip">A tight piriformis is one of the most common and overlooked causes of back pain. Prioritise if you have any glute or hip aching.</div>
+        <div class="timer-row"><button class="timer-btn" onclick="startTimer(this,90)">▶ 90 sec</button><span class="timer-disp"></span></div>
+        <button class="vid-btn" onclick="toggleVideo(this,'figurefour')"><i class="ti ti-player-play"></i> Watch demo</button><div class="vid-wrap hidden" id="vidwrap-figurefour" data-query="figure+four+piriformis+stretch+supine"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="card-num">4</span> Supine spinal twist <span class="badge b-teal">60 sec · each side</span></div>
+        <div class="card-desc">Draw one knee to chest, drop it across the body. Same arm extends flat. Both shoulders on the floor — let gravity do the work. Breathe out to deepen.</div>
+        <div class="card-tip">Releases the QL muscle — the one that cramps when your back goes. Breathe out to release further.</div>
+        <div class="timer-row"><button class="timer-btn" onclick="startTimer(this,60)">▶ 60 sec</button><span class="timer-disp"></span></div>
+        <button class="vid-btn" onclick="toggleVideo(this,'spinaltwist')"><i class="ti ti-player-play"></i> Watch demo</button><div class="vid-wrap hidden" id="vidwrap-spinaltwist" data-query="supine+spinal+twist+lower+back+release"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="card-num">5</span> Child's pose — lateral reach <span class="badge b-teal">60 sec</span></div>
+        <div class="card-desc">From child's pose, walk both hands to the right. Feel the stretch from hip to armpit on the left. 30 sec, then switch.</div>
+        <div class="card-tip">Tight lats pull the lower back into extension from above — an underrated APT driver most people miss entirely.</div>
+        <div class="timer-row"><button class="timer-btn" onclick="startTimer(this,60)">▶ 60 sec</button><span class="timer-disp"></span></div>
+        <button class="vid-btn" onclick="toggleVideo(this,'childpose')"><i class="ti ti-player-play"></i> Watch demo</button><div class="vid-wrap hidden" id="vidwrap-childpose" data-query="child+pose+lateral+stretch+lat"></div>
+      </div>
+
+      <div class="sec-label">Wind-down (5 min)</div>
+
+      <div class="card">
+        <div class="card-title"><span class="card-num">6</span> Legs up the wall <span class="badge b-purple">3 min</span></div>
+        <div class="card-desc">Hips close to a wall, legs resting vertically. Lower back flat. Hands on belly. Let hamstrings relax completely. Close your eyes.</div>
+        <div class="card-tip">Gravity-assisted passive hamstring lengthening. Decompresses the lumbar spine. Perfect transition into sleep.</div>
+        <div class="timer-row"><button class="timer-btn" onclick="startTimer(this,180)">▶ 3 min</button><span class="timer-disp"></span></div>
+        <button class="vid-btn" onclick="toggleVideo(this,'legswall')"><i class="ti ti-player-play"></i> Watch demo</button><div class="vid-wrap hidden" id="vidwrap-legswall" data-query="legs+up+the+wall+pose+benefits"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="card-num">7</span> Diaphragmatic breathing <span class="badge b-purple">2 min</span></div>
+        <div class="card-desc">Flat on back, one hand on chest, one on belly. Breathe so only the belly hand rises. 4-count inhale, pause, 6-count exhale through mouth.</div>
+        <div class="card-tip">The psoas — main APT driver — is connected to the stress response. Slow breathing helps it release tension held from the day.</div>
+        <div class="timer-row"><button class="timer-btn" onclick="startTimer(this,120)">▶ 2 min</button><span class="timer-disp"></span></div>
+        <button class="vid-btn" onclick="toggleVideo(this,'diaphragm')"><i class="ti ti-player-play"></i> Watch demo</button><div class="vid-wrap hidden" id="vidwrap-diaphragm" data-query="diaphragmatic+breathing+technique+tutorial"></div>
+      </div>
+    </div>
+
+    <!-- HABIT TRACKER -->
+    <div class="page" id="pg-tracker">
+      <div class="sec-label">This week</div>
+
+      <div class="tracker-card">
+        <div class="tracker-title">Morning stretch <span class="tracker-streak" id="str-mstretch"></span></div>
+        <div class="tracker-week" id="week-mstretch"></div>
+      </div>
+      <div class="tracker-card">
+        <div class="tracker-title">Core workout <span class="tracker-streak" id="str-core"></span></div>
+        <div class="tracker-week" id="week-core"></div>
+      </div>
+      <div class="tracker-card">
+        <div class="tracker-title">Evening stretch <span class="tracker-streak" id="str-estretch"></span></div>
+        <div class="tracker-week" id="week-estretch"></div>
+      </div>
+      <div class="tracker-card">
+        <div class="tracker-title">Reading <span class="tracker-streak" id="str-reading"></span></div>
+        <div class="tracker-week" id="week-reading"></div>
+      </div>
+      <div class="tracker-card">
+        <div class="tracker-title">No weed <span class="tracker-streak" id="str-weed"></span></div>
+        <div class="tracker-week" id="week-weed"></div>
+      </div>
+      <div class="tracker-card">
+        <div class="tracker-title">Social media &lt;15 min <span class="tracker-streak" id="str-social"></span></div>
+        <div class="tracker-week" id="week-social"></div>
+      </div>
+      <div class="tracker-card">
+        <div class="tracker-title">In bed by 11pm <span class="tracker-streak" id="str-sleep"></span></div>
+        <div class="tracker-week" id="week-sleep"></div>
+      </div>
+
+      <p style="font-size:12px;color:var(--text3);text-align:center;margin-top:16px">Tap a day to toggle. Data saves on your device.</p>
+
+      <div class="data-tools">
+        <button class="data-btn" onclick="exportData()"><i class="ti ti-download"></i> Back up data</button>
+        <button class="data-btn" onclick="document.getElementById('import-file').click()"><i class="ti ti-upload"></i> Restore backup</button>
+      </div>
+      <input type="file" id="import-file" accept="application/json" style="display:none" onchange="importData(this)">
+      <div class="data-status" id="data-status"></div>
+      <p style="font-size:11px;color:var(--text3);text-align:center;margin-top:4px">Your check-ins live only in this browser. Back up occasionally so a phone change or a cleared Safari cache doesn't wipe your streaks.</p>
+    </div>
+
+    <!-- PLAN -->
+    <div class="page" id="pg-plan">
+      <div class="phase-card phase-jun">
+        <div class="phase-name">Phase 1 — June · Quick wins</div>
+        <div class="phase-item">→ Cut weed to weekends only<br>→ Start both stretch routines daily<br>→ Set 15-min social media limits<br>→ No phone in bedroom<br>→ Start reading before bed</div>
+      </div>
+      <div class="phase-card phase-jul">
+        <div class="phase-name">Phase 2 — July · Build momentum</div>
+        <div class="phase-item">→ Add core workout 3× per week<br>→ Add a 20-min walk or jog on weekends<br>→ Shift bedtime toward 11pm in 15-min steps<br>→ Weed down to twice a week max<br>→ Lock in one book per week</div>
+      </div>
+      <div class="phase-card phase-aug">
+        <div class="phase-name">Phase 3 — Aug–Sept · Consolidate</div>
+        <div class="phase-item">→ Asleep by 11pm, up by 7am<br>→ Core workout 3–4× per week<br>→ Add gym full-body routine<br>→ Weed max twice a week, intentionally<br>→ Social media under 15 min/day<br>→ One book per week running</div>
+      </div>
+
+      <div class="sec-label">The rules</div>
+      <div class="card">
+        <div class="card-title"><i class="ti ti-repeat"></i> Never miss twice</div>
+        <div class="card-desc">One bad night or skipped workout is human. Two in a row is a new habit forming. Get back on it the next day.</div>
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="ti ti-trending-up"></i> What to expect</div>
+        <div class="card-desc">Back pain relief: 2–3 weeks of daily stretching. Hamstring progress: 6–8 weeks. Touching your toes: 3–6 months. Sleep improvement from cutting weed: within days.</div>
+      </div>
+
+      <div class="sec-label">About APT <a class="ext" href="https://www.youtube.com/results?search_query=anterior+pelvic+tilt+explained+fix" style="float:right;margin-top:0">Explain it <i class="ti ti-external-link"></i></a></div>
+      <div class="apt-info">Anterior pelvic tilt is when the front of the pelvis drops and the back rises — exaggerated lower back arch, "butt out" posture. Causes lower back pain, hip tightness, and poor flexibility. Extremely common in people who sit a lot.</div>
+      <div class="muscle-grid">
+        <div class="muscle-card m-tight"><div class="m-label">Too tight — stretch</div>Hip flexors (psoas)<br>Rectus femoris<br>Lower back<br>Lats</div>
+        <div class="muscle-card m-weak"><div class="m-label">Too weak — activate</div>Glutes<br>Deep core (abs)<br>Hamstrings<br>Posterior chain</div>
+      </div>
+    </div>
+
+  </div><!-- end content -->
+
+  <nav id="bottom-nav" aria-label="Main navigation">
+    <button class="nav-item active" onclick="goTo('home')" aria-label="Today">
+      <i class="ti ti-home"></i><span>Today</span>
+    </button>
+    <button class="nav-item" onclick="goTo('mstretch')" aria-label="Morning stretch">
+      <i class="ti ti-sun"></i><span>Morning</span>
+    </button>
+    <button class="nav-item" onclick="goTo('core')" aria-label="Core workout">
+      <i class="ti ti-flame"></i><span>Core</span>
+    </button>
+    <button class="nav-item" onclick="goTo('estretch')" aria-label="Evening stretch">
+      <i class="ti ti-moon"></i><span>Evening</span>
+    </button>
+    <button class="nav-item" onclick="goTo('tracker')" aria-label="Habit tracker">
+      <i class="ti ti-checks"></i><span>Tracker</span>
+    </button>
+    <button class="nav-item" onclick="goTo('plan')" aria-label="Plan">
+      <i class="ti ti-calendar"></i><span>Plan</span>
+    </button>
+  </nav>
+
+</div><!-- end app -->
+
+<script>
+const PAGES = {home:'Today',mstretch:'Morning Stretch',core:'Core Workout',estretch:'Evening Stretch',tracker:'Habit Tracker',plan:'Plan'};
+
+// ---- Video demos ----
+// Each entry: YouTube video ID for a short technique clip. orientation 'v' = vertical/Shorts (9:16), 'h' = horizontal (16:9).
+// To swap any video: open YouTube, find a short clip you like, copy the ID from the URL
+// (youtube.com/watch?v=THIS_PART or youtube.com/shorts/THIS_PART) and paste it below.
+// Leave id as null to keep the "search on YouTube" fallback button instead of an embed.
+const VIDEOS = {
+  catcow:        { id: 'cYBJfJvvsuo',  orientation: 'h' },
+  thoracic:      { id: 'IJhZNTsLf-A',  orientation: 'v' },
+  hipflexor:     { id: 'FmBd017WLrc',  orientation: 'v' },
+  pnfham:        { id: '5Wi5d2T7JK0',  orientation: 'h' },
+  rectusfem:     { id: 'hvlxiXkKxyM',  orientation: 'v' },
+  glutebridge1:  { id: 'xpc8Jz6zvak',  orientation: 'v' },
+  doorway:       { id: null },
+  deadbug:       { id: null },
+  glutebridge2:  { id: 'xpc8Jz6zvak',  orientation: 'v' },
+  plank:         { id: null },
+  birddog:       { id: 'xpc8Jz6zvak',  orientation: 'v' },
+  sideplank:     { id: null },
+  deadbugrot:    { id: null },
+  superman:      { id: null },
+  pelvictilt:    { id: null },
+  supham:        { id: null },
+  figurefour:    { id: null },
+  spinaltwist:   { id: null },
+  childpose:     { id: null },
+  legswall:      { id: null },
+  diaphragm:     { id: null }
+};
+
+function toggleVideo(btn, key) {
+  const wrap = document.getElementById('vidwrap-' + key);
+  const isOpen = !wrap.classList.contains('hidden');
+
+  if (isOpen) {
+    wrap.classList.add('hidden');
+    wrap.innerHTML = '';
+    btn.innerHTML = '<i class="ti ti-player-play"></i> Watch demo';
+    return;
+  }
+
+  // Close any other open video to keep things tidy
+  document.querySelectorAll('.vid-wrap').forEach(w => { if (w !== wrap) { w.classList.add('hidden'); w.innerHTML = ''; } });
+  document.querySelectorAll('.vid-btn').forEach(b => { if (b !== btn) b.innerHTML = '<i class="ti ti-player-play"></i> Watch demo'; });
+
+  const cfg = VIDEOS[key] || {};
+  const query = wrap.getAttribute('data-query');
+
+  if (!navigator.onLine) {
+    wrap.innerHTML = '<div class="vid-fallback">No connection right now — <a class="ext" href="https://www.youtube.com/results?search_query=' + query + '" style="margin-top:4px">search on YouTube</a> once you\'re back online.</div>';
+    wrap.classList.remove('hidden', 'landscape');
+    btn.innerHTML = '<i class="ti ti-player-pause"></i> Hide demo';
+    return;
+  }
+
+  if (cfg.id) {
+    wrap.classList.toggle('landscape', cfg.orientation === 'h');
+    wrap.innerHTML = '<button class="vid-close" onclick="toggleVideo(document.querySelector(\'[onclick*=' + "\\'" + key + "\\'" + ']\'),\'' + key + '\')">✕</button>' +
+      '<div class="ratio"><iframe src="https://www.youtube.com/embed/' + cfg.id + '?playsinline=1&rel=0" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>';
+  } else {
+    wrap.innerHTML = '<div class="vid-fallback">No video picked for this one yet — <a class="ext" href="https://www.youtube.com/results?search_query=' + query + '" style="margin-top:4px">search on YouTube</a>, then add the video ID to the VIDEOS list in the code.</div>';
+  }
+  wrap.classList.remove('hidden');
+  btn.innerHTML = '<i class="ti ti-player-pause"></i> Hide demo';
+}
+
+// ---- Offline banner ----
+function updateOnlineStatus() {
+  document.getElementById('offline-banner').classList.toggle('show', !navigator.onLine);
+}
+window.addEventListener('online', updateOnlineStatus);
+window.addEventListener('offline', updateOnlineStatus);
+updateOnlineStatus();
+
+function goTo(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  document.getElementById('pg-'+id).classList.add('active');
+  document.getElementById('content').scrollTop = 0;
+  document.getElementById('page-title').textContent = PAGES[id] || id;
+  const btns = document.querySelectorAll('.nav-item');
+  const order = ['home','mstretch','core','estretch','tracker','plan'];
+  const idx = order.indexOf(id);
+  if(idx > -1) btns[idx].classList.add('active');
+}
+
+// Timers — timestamp-based so the countdown stays accurate even if the tab is
+// backgrounded/suspended for a while (a plain tick-counter would drift or stall).
+const tmap = new Map();
+function startTimer(btn, seconds) {
+  const disp = btn.nextElementSibling;
+  if(tmap.has(btn)) {
+    clearInterval(tmap.get(btn)); tmap.delete(btn);
+    btn.textContent = btn.getAttribute('data-orig');
+    btn.classList.remove('running');
+    disp.textContent = '';
+    return;
+  }
+  btn.setAttribute('data-orig', btn.textContent);
+  btn.textContent = '■ Stop';
+  btn.classList.add('running');
+  const endAt = Date.now() + seconds * 1000;
+  disp.textContent = fmt(seconds);
+  const tick = () => {
+    const r = Math.ceil((endAt - Date.now()) / 1000);
+    if(r <= 0) {
+      clearInterval(iv); tmap.delete(btn);
+      btn.textContent = btn.getAttribute('data-orig');
+      btn.classList.remove('running');
+      disp.textContent = 'Done ✓';
+      if('vibrate' in navigator) navigator.vibrate([200,100,200]);
+      setTimeout(() => disp.textContent = '', 4000);
+    } else disp.textContent = fmt(r);
+  };
+  const iv = setInterval(tick, 250);
+  tmap.set(btn, iv);
+}
+function fmt(s) { const m=Math.floor(s/60),sec=s%60; return m>0?`${m}:${sec.toString().padStart(2,'0')}`:`${sec}s`; }
+
+// Core levels
+const levels = {
+  beginner:{time:'18 min',rest:'45 sec',sets:['3 sets · 6 reps each side','3 sets · 12 reps · 2 sec hold','3 sets · 20 sec hold','3 sets · 8 reps each side','2 sets · 15 sec each side','2 sets · 5 reps each side','2 sets · 6 reps · 3 sec hold'],hint:'<strong>Beginner:</strong> Form over reps. 3× per week. Move to Intermediate when all sets feel controlled — typically 3–4 weeks.'},
+  intermediate:{time:'22 min',rest:'30 sec',sets:['3 sets · 10 reps each side','3 sets · 15 reps · 3 sec hold','3 sets · 35 sec hold','3 sets · 10 reps each side','3 sets · 25 sec each side','3 sets · 8 reps each side','3 sets · 10 reps · 3 sec hold'],hint:'<strong>Intermediate:</strong> Rest shortens to 30 sec. Do 4× per week. Move to Advanced when planks feel easy at 35 sec — typically 6–8 weeks.'},
+  advanced:{time:'25 min',rest:'20 sec',sets:['4 sets · 12 reps each side','3 sets · 20 reps · 3 sec hold','4 sets · 50 sec hold','4 sets · 12 reps each side','3 sets · 40 sec each side','3 sets · 12 reps each side','3 sets · 12 reps · 3 sec hold'],hint:'<strong>Advanced:</strong> By this point you\'re ready to add a gym routine. This workout becomes your maintenance session on rest days.'}
+};
+function setLevel(l, btn) {
+  document.querySelectorAll('.lvl-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const d = levels[l];
+  document.getElementById('c-time').textContent = d.time;
+  document.getElementById('c-rest').textContent = d.rest;
+  for(let i=0;i<7;i++) document.getElementById('c'+(i+1)).textContent = d.sets[i];
+  document.getElementById('c-hint').innerHTML = d.hint;
+}
+
+// Habit tracker
+const HABITS = ['mstretch','core','estretch','reading','weed','social','sleep'];
+const DAYS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+
+// Returns the ISO date (YYYY-MM-DD) of the Monday of the week containing `date`.
+// Builds a fresh Date object rather than mutating the one passed in.
+function mondayOf(date) {
+  const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  const day = d.getDay();
+  const diff = day === 0 ? -6 : 1 - day;
+  d.setDate(d.getDate() + diff);
+  return d;
+}
+function isoDate(d) {
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function getWeekKey() {
+  return isoDate(mondayOf(new Date()));
+}
+
+function loadTracker() {
+  const wk = getWeekKey();
+  HABITS.forEach(h => {
+    const key = `tracker_${wk}_${h}`;
+    const data = JSON.parse(localStorage.getItem(key) || '[]');
+    const container = document.getElementById('week-'+h);
+    container.innerHTML = '';
+    const streak = calcStreak(h);
+    const strEl = document.getElementById('str-'+h);
+    strEl.textContent = streak > 0 ? `🔥 ${streak}` : '';
+    DAYS.forEach((d,i) => {
+      const done = data.includes(i);
+      const div = document.createElement('div');
+      div.className = 'tracker-day';
+      div.innerHTML = `<span class="day-label">${d}</span><div class="day-dot${done?' done':''}" onclick="toggleDay('${h}',${i})">${done?'✓':''}</div>`;
+      container.appendChild(div);
+    });
+  });
+  updateTodayChecklist();
+}
+
+function toggleDay(habit, dayIdx, dotEl) {
+  const wk = getWeekKey();
+  const key = `tracker_${wk}_${habit}`;
+  let data = JSON.parse(localStorage.getItem(key) || '[]');
+  if(data.includes(dayIdx)) data = data.filter(d => d !== dayIdx);
+  else data.push(dayIdx);
+  localStorage.setItem(key, JSON.stringify(data));
+  if ('vibrate' in navigator) navigator.vibrate(15);
+  loadTracker();
+  // brief pop animation on the dot that was just toggled
+  requestAnimationFrame(() => {
+    const dots = document.querySelectorAll(`#week-${habit} .day-dot`);
+    const dot = dots[dayIdx];
+    if (dot) { dot.classList.add('pulse'); setTimeout(() => dot.classList.remove('pulse'), 260); }
+  });
+}
+
+function calcStreak(habit) {
+  let streak = 0;
+  const today = new Date();
+  for(let i=0; i<60; i++) {
+    const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
+    const wk = isoDate(mondayOf(d));
+    const key = `tracker_${wk}_${habit}`;
+    const data = JSON.parse(localStorage.getItem(key) || '[]');
+    const dayOfWeek = (d.getDay()+6)%7;
+    if(data.includes(dayOfWeek)) streak++;
+    else if(i>0) break;
+  }
+  return streak;
+}
+
+// ---- Today page: quick glance at what's done today ----
+function todayDoneMap() {
+  const wk = getWeekKey();
+  const dayOfWeek = (new Date().getDay()+6)%7;
+  const map = {};
+  HABITS.forEach(h => {
+    const data = JSON.parse(localStorage.getItem(`tracker_${wk}_${h}`) || '[]');
+    map[h] = data.includes(dayOfWeek);
+  });
+  return map;
+}
+function updateTodayChecklist() {
+  const map = todayDoneMap();
+  document.querySelectorAll('[data-habit-check]').forEach(el => {
+    const h = el.getAttribute('data-habit-check');
+    el.classList.toggle('done', !!map[h]);
+    el.textContent = map[h] ? '✓' : '';
+  });
+}
+function toggleTodayCheck(habit) {
+  const dayOfWeek = (new Date().getDay()+6)%7;
+  toggleDay(habit, dayOfWeek);
+}
+
+// ---- Export / import tracker data ----
+function exportData() {
+  const out = {};
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && k.startsWith('tracker_')) out[k] = localStorage.getItem(k);
+  }
+  const blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `my-plan-backup-${isoDate(new Date())}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  setStatus('Backup downloaded.');
+}
+function importData(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const obj = JSON.parse(e.target.result);
+      let count = 0;
+      Object.keys(obj).forEach(k => {
+        if (k.startsWith('tracker_')) { localStorage.setItem(k, obj[k]); count++; }
+      });
+      loadTracker();
+      setStatus(`Restored ${count} habit-week entries.`);
+    } catch (err) {
+      setStatus('Could not read that file — make sure it\'s a backup exported from this app.');
+    }
+  };
+  reader.readAsText(file);
+  input.value = '';
+}
+function setStatus(msg) {
+  const el = document.getElementById('data-status');
+  if (el) { el.textContent = msg; setTimeout(() => { if (el.textContent === msg) el.textContent = ''; }, 5000); }
+}
+
+loadTracker();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+</script>
+
+</body>
+</html>
